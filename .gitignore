@@ -1,0 +1,18 @@
+# Node
+node_modules/
+# Local Lua toolchain (hererocks)
+.lua/
+# Local data, deploy backups and secrets
+.dev-data/
+.env
+.env.*
+!.env.example
+# Real SavedVariables never go in the repo
+fixtures/local/
+# Python
+__pycache__/
+.venv/
+# Editors and OS
+.idea/
+.DS_Store
+Thumbs.db
