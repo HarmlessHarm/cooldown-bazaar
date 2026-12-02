@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  addon:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Lua 5.1 with busted and luacheck
+        run: |
+          pip install hererocks
+          hererocks .lua -l5.1 -rlatest
+          .lua/bin/luarocks install busted
+          .lua/bin/luarocks install luacheck
+      - run: .lua/bin/luacheck addon
+      - run: .lua/bin/busted
+      - uses: JohnnyMorganz/stylua-action@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          version: v2.1.0
+          args: --check addon
+      - name: Manifest is valid JSON
+        run: python -m json.tool uplink/manifest.json > /dev/null

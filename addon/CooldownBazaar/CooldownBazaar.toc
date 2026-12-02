@@ -1,0 +1,15 @@
+## Interface: 16001
+## Title: Cooldown Bazaar
+## Notes: Sell and book profession cooldowns (transmutes, cloth, salt and more) with other players on your realm group.
+## Author: HarmlessHarm
+## Version: 0.1.0
+## SavedVariables: CooldownBazaarDB
+## OptionalDeps: Uplink
+
+Core.lua
+Cooldowns.lua
+Codec.lua
+Comm.lua
+Market.lua
+UplinkBridge.lua
+Init.lua

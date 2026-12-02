@@ -1,0 +1,35 @@
+{
+  "$schema": "https://uplink.harmless.tools/schema/manifest-v1.json",
+  "id": "cooldown-bazaar",
+  "name": "Cooldown Bazaar",
+  "mode": "both",
+  "version": "0.1.0",
+  "author": { "name": "HarmlessHarm", "url": "https://github.com/HarmlessHarm/cooldown-bazaar" },
+  "addon": {
+    "folder": "CooldownBazaar",
+    "minVersion": "0.1.0",
+    "install": {
+      "url": "https://github.com/HarmlessHarm/cooldown-bazaar/releases/latest/download/CooldownBazaar.zip",
+      "sha256": "TODO-set-by-addon-release"
+    }
+  },
+  "sources": [
+    { "type": "outbox", "kinds": ["listing", "booking"] }
+  ],
+  "push": {
+    "url": "https://api.uplink.harmless.tools/v1/plugins/cooldown-bazaar/messages",
+    "method": "POST",
+    "batch": { "maxItems": 500, "maxBytes": 262144 },
+    "auth": "uplink-jwt"
+  },
+  "pull": {
+    "url": "https://api.uplink.harmless.tools/v1/plugins/cooldown-bazaar/inbound",
+    "interval": "on-game-exit",
+    "maxBytes": 262144,
+    "inbound": { "key": "market" }
+  },
+  "permissions": {
+    "identity": ["characters"],
+    "network": ["api.uplink.harmless.tools"]
+  }
+}

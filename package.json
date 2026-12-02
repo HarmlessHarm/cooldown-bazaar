@@ -1,0 +1,17 @@
+{
+  "name": "cooldown-bazaar",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cooldown Bazaar: sell and book profession cooldowns in World of Warcraft: Forever. The first Uplink plugin.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "npm run test:addon",
+    "test:addon": "busted",
+    "lint": "luacheck addon && stylua --check addon",
+    "addon:deploy": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/deploy-addon.ps1",
+    "addon:link": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/deploy-addon.ps1 -Link",
+    "addon:remove": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/deploy-addon.ps1 -Remove"
+  }
+}
