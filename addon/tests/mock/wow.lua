@@ -15,6 +15,7 @@ local FILES = {
 	"Deals.lua",
 	"UI.lua",
 	"Window.lua",
+	"Minimap.lua",
 	"Init.lua",
 }
 
@@ -23,6 +24,10 @@ local function install(wow)
 	wow.ui = frames.Install()
 	_G.STANDARD_TEXT_FONT = "font"
 	_G.date = os.date
+	_G.GetMinimapShape = nil
+	_G.GetCursorPosition = function()
+		return unpack(wow.cursor)
+	end
 	_G.SlashCmdList = {}
 	_G.CooldownBazaarDB = nil
 	_G.GetServerTime = function()
@@ -103,6 +108,7 @@ local function state(opts)
 		printed = {},
 		timers = {},
 		filters = {},
+		cursor = { 0, 0 },
 		spells = {}, -- spell id -> { startTime, duration }
 	}
 end

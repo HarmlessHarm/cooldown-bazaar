@@ -6,7 +6,7 @@ Alchemists, tailors and leatherworkers publish standing offers ("Arcanite transm
 
 The addon works on its own, with in-game messages between players who run it. Support for the [Uplink](https://github.com/HarmlessHarm/uplink) app, which would also bring offers from sellers who are offline, may come later.
 
-Status: first standalone version, not yet tested in the game. Type `/cdb` to open it.
+Status: first standalone version, not yet tested in the game. Type `/cdb` or click the minimap button to open it.
 
 ## How it works
 

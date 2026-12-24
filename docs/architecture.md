@@ -22,6 +22,7 @@ One market per **realm + faction**: addon whispers don't cross either. Saved dat
 | `Deals.lua` | bookings from request to payment, and the outbox |
 | `UI.lua` | the look: colours and plain widgets |
 | `Window.lua` | the window: Market, My stall, Bookings |
+| `Minimap.lua` | the minimap button, with a count of bookings that wait for us |
 | `Init.lua` | events and `/cdb` |
 | `UplinkBridge.lua` | **not loaded**: kept for when Uplink support comes |
 

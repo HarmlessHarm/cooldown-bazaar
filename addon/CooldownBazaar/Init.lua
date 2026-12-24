@@ -45,6 +45,7 @@ function events.PLAYER_LOGIN()
 	ns.Deals.Register()
 	ns.Market.Expire()
 	ns.Deals.Expire()
+	ns.Minimap.Init()
 	ns.Comm.InstallFilters()
 	C_Timer.After(LOGIN_DELAY, function()
 		readCooldowns()
@@ -145,6 +146,14 @@ function commands.cooldowns()
 	end
 end
 
+function commands.minimap()
+	if ns.Minimap.Toggle() then
+		ns.Print("Minimap button shown.")
+	else
+		ns.Print("Minimap button hidden. /cdb minimap brings it back.")
+	end
+end
+
 function commands.debug()
 	ns.db.settings.debug = not ns.db.settings.debug
 	ns.Print("Debug " .. (ns.db.settings.debug and "on" or "off"))
@@ -161,7 +170,7 @@ SlashCmdList.COOLDOWNBAZAAR = function(input)
 	elseif commands[cmd] then
 		commands[cmd]()
 	else
-		ns.Print("/cdb opens the window. Also: /cdb who, /cdb sync, /cdb cooldowns, /cdb debug")
+		ns.Print("/cdb opens the window. Also: /cdb minimap, /cdb who, /cdb sync, /cdb cooldowns, /cdb debug")
 	end
 end
 

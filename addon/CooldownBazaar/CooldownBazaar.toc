@@ -15,4 +15,5 @@ Market.lua
 Deals.lua
 UI.lua
 Window.lua
+Minimap.lua
 Init.lua

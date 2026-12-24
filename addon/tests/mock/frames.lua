@@ -21,6 +21,9 @@ for _, name in ipairs({
 	"SetAutoFocus",
 	"SetMaxLetters",
 	"ClearFocus",
+	"SetFrameLevel",
+	"SetHighlightTexture",
+	"RegisterForClicks",
 }) do
 	Widget[name] = noop
 end
@@ -92,7 +95,11 @@ function Widget:Show()
 	end
 end
 function Widget:Hide()
+	local was = self.shown
 	self.shown = false
+	if was and self.scripts.OnHide then
+		self.scripts.OnHide(self)
+	end
 end
 function Widget:SetShown(on)
 	if on then
@@ -167,6 +174,23 @@ end
 function Widget:GetVerticalScroll()
 	return self.scroll
 end
+function Widget:SetTexture(path)
+	self.path = path
+end
+function Widget:GetParent()
+	return self.parent
+end
+function Widget:GetEffectiveScale() -- luacheck: ignore 212
+	return M.scale
+end
+function Widget:GetCenter()
+	local l, b, r, t = self:Rect()
+	return (l + r) / 2, (b + t) / 2
+end
+function Widget:GetWidth()
+	local l, _, r = self:Rect()
+	return r - l
+end
 function Widget:GetHeight()
 	local _, bottom, _, top = self:Rect()
 	return top - bottom
@@ -232,6 +256,23 @@ function M.Install()
 	ui.fixed = { 0, 0, 1280, 800 }
 	_G.UIParent = ui
 	_G.UISpecialFrames = {}
+	M.scale = 0.8
+	_G.Minimap = new("Frame", ui)
+	_G.Minimap.fixed = { 1100, 620, 1240, 760 }
+	local tip = { lines = {} }
+	function tip:SetOwner()
+		self.lines = {}
+	end
+	function tip:AddLine(text)
+		self.lines[#self.lines + 1] = text
+	end
+	function tip:Show()
+		self.shown = true
+	end
+	function tip:Hide()
+		self.shown = false
+	end
+	_G.GameTooltip = tip
 	_G.CreateFrame = function(kind, _, parent, template)
 		assert(template == nil, "templates aren't mocked")
 		return new(kind, parent)

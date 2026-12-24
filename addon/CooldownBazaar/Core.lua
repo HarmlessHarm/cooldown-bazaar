@@ -13,6 +13,8 @@ local DEFAULTS = {
 		hideRelayed = false,
 		onlineOnly = false,
 		debug = false,
+		minimapHidden = false,
+		minimapAngle = 200, -- degrees, counter-clockwise from the right
 	},
 	-- One store per market (realm id + faction), see ns.OpenMarket.
 	markets = {},
@@ -73,10 +75,13 @@ function ns.Debug(msg)
 	end
 end
 
--- Tells the window (when there is one) that something it shows has changed.
+-- Tells the window and the minimap button that something it shows has changed.
 function ns.Changed()
 	if ns.Window then
 		ns.Window.Refresh()
+	end
+	if ns.Minimap then
+		ns.Minimap.Refresh()
 	end
 end
 
