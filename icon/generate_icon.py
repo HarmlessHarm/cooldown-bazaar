@@ -34,8 +34,6 @@ def fine_glass(x, y, s):
 LOGO = (awning(44, 40, 168, 38, 5) + box(52, 104, 11, 100, L) + box(193, 104, 11, 100, D) + split(44, 204, 168, 13)
         + fine_glass(110, 152, .88) + box(148, 189, 36, 10, D, 5) + box(148, 175, 36, 10, L, 5) + box(151, 161, 36, 10, D, 5))
 GAME = awning(30, 30, 196, 22, 3) + glass(128, 98, 196, 58, 12) + split(30, 210, 196, 20)
-# Not used: the game icon with coins, a little busier.
-GAME_COINS = awning(30, 30, 196, 22, 3) + glass(88, 98, 196, 46, 10) + box(152, 170, 72, 26, L, 13) + box(152, 134, 72, 26, D, 13) + split(30, 210, 196, 20)
 
 def svg(inner, centre, scale, ring):
     r, k = 111, 111 * .70711
@@ -46,7 +44,8 @@ def svg(inner, centre, scale, ring):
             f'<rect width="256" height="256" fill="url(#navy)"/>{circle}'
             f'<g transform="translate(128 128) scale({scale}) translate({-centre[0]} {-centre[1]})">{inner}</g></svg>')
 
-IMAGES = {"logo": svg(LOGO, (127, 121), .78, True), "game": svg(GAME, (128, 128), 1.08, False), "game-coins": svg(GAME_COINS, (128, 128), 1.08, False)}
+# The logo is centred on the outer edges of the stall.
+IMAGES = {"logo": svg(LOGO, (128, 128.5), .78, True), "game": svg(GAME, (128, 128), 1.08, False)}
 
 def browser():
     found = sys.argv[1:2] + [shutil.which(n) for n in ("msedge", "chrome", "chromium")] + [
