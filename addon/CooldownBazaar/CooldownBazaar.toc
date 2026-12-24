@@ -3,7 +3,7 @@
 ## Notes: Sell and book profession cooldowns (transmutes, cloth, salt and more) with other players. Type /cdb to open.
 ## Author: HarmlessHarm
 ## Version: 0.2.0
-## IconTexture: Interface\Icons\INV_Misc_PocketWatch_01
+## IconTexture: Interface\AddOns\CooldownBazaar\Icon
 ## SavedVariables: CooldownBazaarDB
 ## AddonCompartmentFunc: CooldownBazaar_Toggle
 

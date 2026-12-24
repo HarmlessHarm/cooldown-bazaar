@@ -20,6 +20,7 @@ Status: first standalone version, not yet tested in the game. Type `/cdb` to ope
 |---|---|
 | `addon/CooldownBazaar` | the addon, exactly as it goes into `Interface/AddOns` |
 | `addon/tests` | busted specs with a small WoW API mock |
+| `icon/` | the logo, and the script that draws it and the addon's `Icon.tga` |
 | `uplink/manifest.json` | draft Uplink plugin manifest, for later |
 | `server/` | the marketplace's logic on the shared Uplink backend (not built yet) |
 | `docs/` | architecture, wire protocol, cooldown list, development |
