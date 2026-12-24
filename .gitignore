@@ -2,6 +2,8 @@
 node_modules/
 # Local Lua toolchain (hererocks)
 .lua/
+# Built zips
+dist/
 # Local data, deploy backups and secrets
 .dev-data/
 .env

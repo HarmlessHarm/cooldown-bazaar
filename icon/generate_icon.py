@@ -106,4 +106,5 @@ if __name__ == "__main__":
     for name in ("logo", "game"):
         with open(f"{OUT}/{name}.svg", "w", newline="\n") as f: f.write(IMAGES[name] + "\n")
     render(IMAGES["logo"], 1024, f"{OUT}/logo.png")
+    render(IMAGES["logo"], 400, f"{OUT}/logo-400.png")  # CurseForge's size
     write_tga(render(IMAGES["game"], 64, None), f"{OUT}/../addon/CooldownBazaar/Icon.tga")

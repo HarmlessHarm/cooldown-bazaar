@@ -24,6 +24,7 @@ Status: first standalone version, not yet tested in the game. Type `/cdb` or cli
 | `uplink/manifest.json` | draft Uplink plugin manifest, for later |
 | `server/` | the marketplace's logic on the shared Uplink backend (not built yet) |
 | `docs/` | architecture, wire protocol, cooldown list, development |
+| `scripts/package-addon.py` | build the zip for release (`npm run addon:zip`), see `docs/curseforge.md` |
 | `scripts/deploy-addon.ps1` | copy or link the addon into your WoW install |
 
 ## License
