@@ -1,8 +1,8 @@
 {
   "name": "cooldown-bazaar",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Cooldown Bazaar: sell and book profession cooldowns in World of Warcraft: Forever. The first Uplink plugin.",
+  "description": "Cooldown Bazaar: sell and book profession cooldowns in World of Warcraft: Forever.",
   "engines": {
     "node": ">=22"
   },

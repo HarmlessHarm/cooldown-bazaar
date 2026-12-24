@@ -3,24 +3,39 @@
 Addon messages with prefix `CDBazaar`, sent as `WHISPER` only. One message is one addon message of at most 255 bytes:
 
 ```
-TYPE|version|field1|field2|...
+TYPE^version^field1^field2^...
 ```
 
-- Empty field = absent. `|` inside a value is written `~p`, `~` is written `~t`.
-- Numbers are decimal. Prices are integer copper. Times are server epoch seconds (`GetServerTime()`).
+- Empty field = absent. `^` inside a value is written `~c`, `~` is written `~t`. (Not `|`: the game uses it for its own escape codes.)
+- Numbers are whole and decimal. Prices are copper. Times are server epoch seconds (`GetServerTime()`).
 - Booleans are `1` / `0`.
 - Readers ignore fields they don't know, so new fields go at the end. A breaking change bumps the version.
 
+## Listings
+
 | Type | Fields | Sent when |
 |---|---|---|
-| `HELLO` | `cacheHash`, `count` | after login or a new offer, to players seen in the presence channel |
-| `LIST` | `owner`, `cd`, `price`, `bundle`, `nextReady`, `slotsFree`, `expires`, `share` | in answer to a `HELLO` with a different hash |
-| `REQ` | `buyer`, `owner`, `cd`, `slots` | a buyer asks a seller for slots |
-| `OFFER` | `booking`, `owner`, `buyer`, `cd`, `slots`, `price`, `first` | the seller proposes a booking |
-| `ACCEPT` | `booking` | the buyer accepts |
-| `CANCEL` | `booking`, `reason` | either party cancels |
-| `DELIVERED` | `booking`, `slot` | the seller mailed one slot's result |
+| `HELLO` | `cacheHash`, `count`, `reply` | comparing notes with a player who is online |
+| `LIST` | `owner`, `cd`, `price`, `bundle`, `nextReady`, `slotsFree`, `expires`, `share`, `bundlePrice`, `updated` | after a `HELLO` with a different hash, or when our own offer changed |
+| `UNLIST` | `cd` | the seller removed an offer |
 
-`owner` and `buyer` are `Name-Realm`. `cd` is an id from `Cooldowns.lua`. `cacheHash` is a djb2 hash over the sorted listing ids with their `nextReady` and price.
+`bundle` slots together cost `bundlePrice`. `updated` is when the seller last changed the listing. A `HELLO` with `reply` set is never answered with another `HELLO`.
 
-Limits to respect: 255 bytes per message, 16-character prefix, about 10 messages in a burst per prefix then 1 per second. `Comm.lua` sends at most one queued message per 1.1 s.
+## Bookings
+
+| Type | Fields | Sender | Means |
+|---|---|---|---|
+| `REQ` | `mid`, `booking`, `cd`, `slots`, `price`, `note` | buyer | asks for slots; `price` is what the listing said |
+| `OFFER` | `mid`, `booking`, `price`, `first` | seller | the binding total price and the first slot's time |
+| `ACCEPT` | `mid`, `booking` | buyer | booked |
+| `MATS` | `mid`, `booking` | buyer | mats are in the mail |
+| `DELIVERED` | `mid`, `booking`, `slot` | seller | results 1 to `slot` were mailed COD |
+| `RECEIVED` | `mid`, `booking` | buyer | everything arrived, done |
+| `CANCEL` | `mid`, `booking`, `reason` | either | called off |
+| `ACK` | `mid` | receiver | got the message with this `mid` |
+
+The receiver always answers with `ACK`, also when it ignores the message, or it would keep coming.
+
+Players are named `First Last`, as the game shows them; Forever names have no realm. The sender is always taken from the game, never from a field. `cd` is an id from `Cooldowns.lua`. `cacheHash` is a djb2 hash over the sorted listing ids with their `updated` time.
+
+`Comm.lua` sends at most one queued message per 1.1 s, bookings before listings, and waits 10 s when the game says it is throttled.

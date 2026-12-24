@@ -1,15 +1,18 @@
 ## Interface: 16001
 ## Title: Cooldown Bazaar
-## Notes: Sell and book profession cooldowns (transmutes, cloth, salt and more) with other players on your realm group.
+## Notes: Sell and book profession cooldowns (transmutes, cloth, salt and more) with other players. Type /cdb to open.
 ## Author: HarmlessHarm
-## Version: 0.1.0
+## Version: 0.2.0
+## IconTexture: Interface\Icons\INV_Misc_PocketWatch_01
 ## SavedVariables: CooldownBazaarDB
-## OptionalDeps: Uplink
+## AddonCompartmentFunc: CooldownBazaar_Toggle
 
 Core.lua
 Cooldowns.lua
 Codec.lua
 Comm.lua
 Market.lua
-UplinkBridge.lua
+Deals.lua
+UI.lua
+Window.lua
 Init.lua

@@ -1,114 +1,173 @@
 -- Events and slash commands. Loaded last.
 local addonName, ns = ...
 
+local LOGIN_DELAY = 15 -- lets the game's own channels take /1, /2 first
+
 local frame = CreateFrame("Frame")
 ns.frame = frame
 
-local function onEvent(_, event, ...)
-	if event == "ADDON_LOADED" then
-		if ... ~= addonName then
-			return
-		end
-		CooldownBazaarDB = ns.LoadDB(CooldownBazaarDB)
-		C_ChatInfo.RegisterAddonMessagePrefix(ns.Comm.PREFIX)
-		ns.Market.Register()
-		ns.Market.Expire()
-	elseif event == "PLAYER_LOGIN" then
-		ns.UplinkBridge.Init()
-		ns.Comm.JoinPresence()
-		if not ns.db.settings.shareExplained then
-			ns.Print(
-				"Your listings may be shared beyond the game by players who run the Uplink app. "
-					.. "Turn this off with /cdb share off."
-			)
-			ns.db.settings.shareExplained = true
-		end
-	elseif event == "CHAT_MSG_ADDON" then
-		local prefix, text, channel, sender = ...
-		ns.Comm.OnAddonMessage(prefix, text, channel, sender)
-	elseif event == "CHAT_MSG_CHANNEL_JOIN" then
-		local _, who, _, _, _, _, _, _, channelName = ...
-		ns.Comm.OnChannelJoin(who, channelName)
-	elseif event == "CHAT_MSG_CHANNEL_LEAVE" then
-		local _, who, _, _, _, _, _, _, channelName = ...
-		ns.Comm.OnChannelLeave(who, channelName)
-	elseif event == "PLAYER_LOGOUT" then
-		ns.UplinkBridge.Flush()
+local events = {}
+
+-- Joins the presence channel, asks who is there and compares notes with some of them.
+local function connect()
+	ns.Comm.JoinPresence()
+	C_Timer.After(3, ns.Comm.AskWho)
+	C_Timer.After(8, ns.Market.Sync)
+end
+
+local function readCooldowns()
+	if ns.ReadCooldowns() then
+		ns.Market.RefreshOffers()
 	end
 end
 
-frame:SetScript("OnEvent", onEvent)
+local reading = false
+local function readSoon()
+	if not reading then
+		reading = true
+		C_Timer.After(1, function()
+			reading = false
+			readCooldowns()
+		end)
+	end
+end
+
+function events.ADDON_LOADED(name)
+	if name == addonName then
+		CooldownBazaarDB = ns.LoadDB(CooldownBazaarDB)
+		C_ChatInfo.RegisterAddonMessagePrefix(ns.Comm.PREFIX)
+	end
+end
+
+function events.PLAYER_LOGIN()
+	ns.OpenMarket()
+	ns.Market.Register()
+	ns.Deals.Register()
+	ns.Market.Expire()
+	ns.Deals.Expire()
+	ns.Comm.InstallFilters()
+	C_Timer.After(LOGIN_DELAY, function()
+		readCooldowns()
+		ns.Market.RefreshOffers()
+		connect()
+		-- After the member list is in, so messages go to whoever is there.
+		C_Timer.After(10, ns.Deals.Retry)
+		local n = ns.Deals.CountNeedsUs()
+		if n > 0 then
+			ns.Print(n .. (n == 1 and " booking is" or " bookings are") .. " waiting for you. Type /cdb.")
+		end
+	end)
+	C_Timer.NewTicker(10, function()
+		ns.Deals.Pump()
+	end)
+end
+
+function events.CHAT_MSG_ADDON(...)
+	if ns.store then
+		ns.Comm.OnAddonMessage(...)
+	end
+end
+
+function events.CHAT_MSG_CHANNEL_JOIN(...)
+	ns.Comm.OnChannelJoin(...)
+end
+
+function events.CHAT_MSG_CHANNEL_LEAVE(...)
+	ns.Comm.OnChannelLeave(...)
+end
+
+function events.CHAT_MSG_CHANNEL_LIST(...)
+	ns.Comm.OnChannelList(...)
+end
+
+function events.CHAT_MSG_SYSTEM(...)
+	ns.Comm.OnSystem(...)
+end
+
+function events.UNIT_SPELLCAST_SUCCEEDED(unit, _, spell)
+	if unit == "player" and ns.IsCooldownSpell(spell) then
+		readSoon()
+	end
+end
+
+-- The Salt Shaker is an item, not a spell.
+events.BAG_UPDATE_COOLDOWN = readSoon
+events.TRADE_SKILL_SHOW = readSoon
+
+frame:SetScript("OnEvent", function(_, event, ...)
+	events[event](...)
+end)
 frame:SetScript("OnUpdate", function(_, elapsed)
 	ns.Comm.Pump(elapsed)
 end)
-for _, e in ipairs({
-	"ADDON_LOADED",
-	"PLAYER_LOGIN",
-	"PLAYER_LOGOUT",
-	"CHAT_MSG_ADDON",
-	"CHAT_MSG_CHANNEL_JOIN",
-	"CHAT_MSG_CHANNEL_LEAVE",
-}) do
-	frame:RegisterEvent(e)
-end
 
 -- /cdb ---------------------------------------------------------------------
 
-local function listCooldowns()
-	for _, cd in ipairs(ns.COOLDOWNS) do
-		ns.Print(string.format("%s  (%s, %dh)", cd.id, cd.profession, cd.duration / 3600))
+function CooldownBazaar_Toggle()
+	if not ns.store then
+		return
+	end
+	if ns.Window.Toggle() then
+		ns.Market.Expire()
+		if not ns.Comm.IsConnected() then
+			connect()
+		else
+			ns.Market.Sync()
+		end
 	end
 end
 
-local function showMarket(cd)
-	local found = ns.Market.Find(cd)
-	if #found == 0 then
-		ns.Print("No listings for " .. cd)
-		return
+local commands = {}
+
+function commands.who()
+	local n = 0
+	for who in pairs(ns.Comm.online) do
+		n = n + 1
+		ns.Print(who)
 	end
-	for _, l in ipairs(found) do
-		ns.Print(string.format("%s  %s  %s", l.owner, GetCoinTextureString(l.price or 0), l.source))
+	ns.Print(n .. " other player(s) online with Cooldown Bazaar")
+	ns.Print(ns.Comm.IsConnected() and "Connected." or "Not connected: the hidden channel isn't joined.")
+end
+
+function commands.sync()
+	connect()
+	ns.Deals.Retry()
+	ns.Print("Looking for other players.")
+end
+
+function commands.cooldowns()
+	readCooldowns()
+	for _, cd in ipairs(ns.COOLDOWNS) do
+		ns.Print(string.format("%s: %s", cd.name, ns.When(ns.ReadyAt(cd.id))))
 	end
+	for key, seconds in pairs(ns.db.observed) do
+		ns.Print(string.format("the game says %s lasts %.1f hours", key, seconds / 3600))
+	end
+end
+
+function commands.debug()
+	ns.db.settings.debug = not ns.db.settings.debug
+	ns.Print("Debug " .. (ns.db.settings.debug and "on" or "off"))
 end
 
 SLASH_COOLDOWNBAZAAR1 = "/cdb"
+SLASH_COOLDOWNBAZAAR2 = "/bazaar"
 SlashCmdList.COOLDOWNBAZAAR = function(input)
-	local cmd, rest = (input or ""):match("^(%S*)%s*(.-)$")
-	cmd = cmd:lower()
-	if cmd == "list" then
-		listCooldowns()
-	elseif cmd == "offer" then
-		-- /cdb offer <cooldown> <price in gold> [bundle]
-		local cd, gold, bundle = rest:match("^(%S+)%s+([%d%.]+)%s*(%d*)$")
-		if not cd then
-			ns.Print("Usage: /cdb offer <cooldown> <price in gold> [bundle size]")
-			return
-		end
-		local ok, err = ns.Market.SetOffer(cd, math.floor(tonumber(gold) * 10000), tonumber(bundle))
-		ns.Print(ok and ("Offering " .. cd) or err)
-		if ok then
-			ns.Market.Announce()
-		end
-	elseif cmd == "unoffer" then
-		ns.Market.RemoveOffer(rest)
-	elseif cmd == "market" then
-		showMarket(rest)
-	elseif cmd == "sync" then
-		ns.Market.Announce()
-	elseif cmd == "who" then
-		local n = 0
-		for who in pairs(ns.Comm.online) do
-			n = n + 1
-			ns.Print(who)
-		end
-		ns.Print(n .. " player(s) online with Cooldown Bazaar")
-	elseif cmd == "share" then
-		ns.db.settings.shareBeyondGame = rest ~= "off"
-		ns.Print("Share beyond the game: " .. (ns.db.settings.shareBeyondGame and "on" or "off"))
-	elseif cmd == "debug" then
-		ns.db.settings.debug = not ns.db.settings.debug
-		ns.Print("Debug " .. (ns.db.settings.debug and "on" or "off"))
+	local cmd = (input or ""):match("^%s*(%S*)"):lower()
+	if not ns.store then
+		return
+	elseif cmd == "" then
+		CooldownBazaar_Toggle()
+	elseif commands[cmd] then
+		commands[cmd]()
 	else
-		ns.Print("/cdb list | offer <cd> <gold> [bundle] | unoffer <cd> | market <cd> | sync | who | share on|off")
+		ns.Print("/cdb opens the window. Also: /cdb who, /cdb sync, /cdb cooldowns, /cdb debug")
+	end
+end
+
+-- Last, and one by one: an event this client doesn't know raises an error.
+for event in pairs(events) do
+	if not pcall(frame.RegisterEvent, frame, event) then
+		ns.unknownEvents = (ns.unknownEvents or "") .. event .. " "
 	end
 end

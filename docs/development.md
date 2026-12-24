@@ -1,6 +1,6 @@
 # Developing Cooldown Bazaar
 
-Status: 2026-12-02, scaffold.
+Status: 2026-12-24.
 
 ## Tools
 
@@ -32,14 +32,21 @@ npm run addon:deploy      # copy into the game, then /reload
 
 `npm run addon:link` installs a junction instead, so edits show up on `/reload` without deploying; the checked-out branch is then what WoW loads. Set `COOLDOWNBAZAAR_WOW_PATH` or pass `-WowPath` if the game isn't in the default folder.
 
-- `/reload` re-runs Lua files. A change to the `.toc` or a new file needs a full client restart.
+- `/reload` picks up everything on Forever: Lua files, new files, `.toc` changes and a newly installed addon.
 - SavedVariables are written on `/reload`, logout or a clean exit. Never edit them while the game runs.
 - `## Interface:` must match the client (`/dump select(4, GetBuildInfo())`), currently `16001`.
 
 ## Testing with two players
 
-The in-game layer needs two clients on the same faction: Harm and a friend, each with the addon. `/cdb who` lists who the presence channel sees, `/cdb sync` announces, `/cdb debug` prints dropped messages. The transport itself is first proven by the Phase 0 test addon in the Uplink repo.
+Bookings need two accounts on the same realm and faction, each with the addon. `/cdb who` lists who the presence channel sees, `/cdb sync` looks again and resends what is waiting, `/cdb cooldowns` prints what the game says about our cooldowns, `/cdb debug` prints dropped messages.
+
+1. Both type `/reload`, then `/cdb who`: each should see the other.
+2. Player A opens `/cdb`, My stall, New offer. It should appear in B's Market.
+3. B requests a slot, A presses Offer this, B accepts.
+4. Log one player out, take a step on the other side, log back in: the step should arrive.
 
 ## Tests
 
-Specs load the addon files in order with `addon/tests/mock/wow.lua`, which fakes the handful of WoW API calls the addon uses. Extend the mock rather than special-casing tests in the addon.
+Specs load the files the `.toc` lists with `addon/tests/mock/wow.lua`. It fakes the WoW API calls the addon uses, and `world()` runs several simulated players who can whisper each other. `mock/frames.lua` fakes frames strictly: an unknown method or a bad anchor fails the test. Extend the mocks rather than special-casing tests in the addon. They encode what we believe about the client; only the game proves it.
+
+To look at the window without the game, run `lua addon/tests/render.lua > preview.html` and open the file. Fonts and text widths are estimates.

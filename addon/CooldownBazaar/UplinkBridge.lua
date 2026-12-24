@@ -1,3 +1,5 @@
+-- NOT LOADED YET: the .toc leaves this file out while the addon runs on its own (docs/architecture.md).
+--
 -- Optional bridge to the Uplink hub addon. Everything here is a no-op when Uplink isn't installed:
 -- the market keeps working with in-game messages only.
 --
@@ -35,7 +37,7 @@ function Bridge.OnInbound(data)
 		ns.Market.Upsert(l, "uplink", nil)
 	end
 	for id, b in pairs(data.bookings or {}) do
-		ns.db.bookings[id] = b
+		ns.store.bookings[id] = b
 	end
 end
 
@@ -46,7 +48,7 @@ function Bridge.Flush()
 		return
 	end
 	local me = ns.PlayerKey()
-	for _, l in pairs(ns.db.listings) do
+	for _, l in pairs(ns.store.listings) do
 		local mine = l.owner == me
 		if mine or (l.share and l.source ~= "uplink") then
 			Uplink:Send(ns.PLUGIN_ID, "listing", {
@@ -56,7 +58,7 @@ function Bridge.Flush()
 			})
 		end
 	end
-	for _, b in pairs(ns.db.bookings) do
+	for _, b in pairs(ns.store.bookings) do
 		if b.owner == me or b.buyer == me then
 			Uplink:Send(ns.PLUGIN_ID, "booking", b)
 		end

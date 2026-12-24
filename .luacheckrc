@@ -7,29 +7,49 @@ exclude_files = { ".lua/", "node_modules/" }
 -- Globals the addon defines
 globals = {
 	"CooldownBazaarDB",
+	"CooldownBazaar_Toggle",
 	"SLASH_COOLDOWNBAZAAR1",
+	"SLASH_COOLDOWNBAZAAR2",
 	"SlashCmdList",
+	"UISpecialFrames",
 }
 
 -- WoW API the addon may read. Keep this list short and explicit.
 read_globals = {
 	"C_ChatInfo",
+	"C_Container",
+	"C_FriendList",
+	"C_Spell",
+	"C_Timer",
+	"C_TradeSkillUI",
+	"ChatFrameUtil",
+	"ChatFrame_AddMessageEventFilter",
 	"ChatFrame_RemoveChannel",
+	"ChatFrame_SendTell",
 	"CreateFrame",
-	"GetCoinTextureString",
-	"GetNormalizedRealmName",
+	"ERR_CHAT_PLAYER_NOT_FOUND_S",
+	"GetChannelList",
+	"GetChannelName",
 	"GetServerTime",
-	"GetSpellCooldown",
 	"GetTime",
+	"GetUnitName",
 	"JoinTemporaryChannel",
-	"LeaveChannelByName",
+	"ListChannelByName",
 	"NUM_CHAT_WINDOWS",
-	"UnitFullName",
+	"STANDARD_TEXT_FONT",
+	"SendChatMessage",
+	"TRADE",
+	"UIParent",
+	"UnitFactionGroup",
+	"UnitGUID",
+	"UnitName",
 	"Uplink",
-	"_G",
+	"date",
 	"print",
 }
 
+files["addon/CooldownBazaar/Comm.lua"] = { globals = { "_G" } }
+files["addon/CooldownBazaar/Window.lua"] = { globals = { "_G" } }
 files["addon/tests/"] = {
 	std = "+busted",
 	globals = { "_G" },

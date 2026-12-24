@@ -156,9 +156,9 @@ $files = @(Get-ChildItem -LiteralPath $Dest -File | Where-Object { $_.Name -ne $
 Write-Host "Deployed $files file(s) to $Dest"
 $newToc = (Get-FileHash -LiteralPath $tocPath).Hash
 if ($oldToc -and $oldToc -ne $newToc) {
-  Write-Host 'CooldownBazaar.toc changed: restart the WoW client (a /reload does not re-read the TOC).'
+  Write-Host 'CooldownBazaar.toc changed: /reload picks it up on Forever; restart the client if it does not.'
 } elseif (-not $oldToc) {
-  Write-Host 'First install: restart the WoW client, then enable Cooldown Bazaar in the AddOns list if needed.'
+  Write-Host 'First install: type /reload in game, then enable Cooldown Bazaar in the AddOns list if needed.'
 } else {
   Write-Host 'Type /reload in game to load the new code.'
 }
