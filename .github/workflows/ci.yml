@@ -16,7 +16,7 @@ jobs:
       - name: Lua 5.1 with busted and luacheck
         run: |
           pip install hererocks
-          hererocks .lua -l5.1 -rlatest
+          hererocks .lua -l5.1 -rlatest --no-readline
           .lua/bin/luarocks install busted
           .lua/bin/luarocks install luacheck
       - run: .lua/bin/luacheck addon
