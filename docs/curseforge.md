@@ -100,8 +100,6 @@ After the upload the project is "Under Review" by a moderator. If they ask for c
 
 ## Next versions
 
-1. Raise `## Version` in `addon/CooldownBazaar/CooldownBazaar.toc` and add the version to `CHANGELOG.md`.
-2. Run `npm run addon:zip`. The zip lands in `dist/`.
-3. Upload it with a changelog. CurseForge doesn't allow re-uploads without real changes.
+CurseForge packages new versions from a Git tag. The steps are in [CLAUDE.md](../CLAUDE.md#releasing-on-curseforge).
 
 Sources: [creating a project](https://support.curseforge.com/en/support/solutions/articles/9000197241-creating-and-submitting-a-project), [moderation policies](https://support.curseforge.com/en/support/solutions/articles/9000197279).
