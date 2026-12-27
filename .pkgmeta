@@ -1,0 +1,23 @@
+# Read by CurseForge's packager when a tag is pushed. Release steps: CLAUDE.md.
+package-as: CooldownBazaar
+
+move-folders:
+  CooldownBazaar/addon/CooldownBazaar: CooldownBazaar
+
+# Everything in the repo ships unless it is listed here. CHANGELOG.md and the licenses ship on purpose.
+ignore:
+  - CLAUDE.md
+  - README.md
+  - addon/CooldownBazaar/UplinkBridge.lua
+  - addon/tests
+  - docs
+  - icon
+  - package.json
+  - scripts
+  - server
+  - stylua.toml
+  - uplink
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown

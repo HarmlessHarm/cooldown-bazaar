@@ -31,4 +31,19 @@ luacheck addon             # lint
 stylua --check addon       # format check
 npm run addon:deploy       # Windows: copy addon/CooldownBazaar into the WoW install, then /reload
 npm run addon:link         # Windows: junction instead of copy
+npm run addon:zip          # zip in dist/, for trying it locally
 ```
+
+## Releasing on CurseForge
+
+After the one-time setup below, CurseForge builds and publishes the zip itself when a tag is pushed, using `.pkgmeta`. A pushed tag goes out to players, so **only push one when Harm asks for a release**.
+
+1. Raise `## Version` in `addon/CooldownBazaar/CooldownBazaar.toc` and add the same version to `CHANGELOG.md`. Merge to `main`.
+2. Tag that commit on `main` and push the tag: `git tag 0.2.1-beta && git push origin 0.2.1-beta`.
+3. The tag name sets the release type: `alpha` in the name is Alpha, `beta` is Beta, anything else is a full Release. Harm wants Beta for now, so end the tag in `-beta`.
+4. Check the new file on CurseForge: release type, game version and changelog. The game version should follow `## Interface`.
+
+- **New files in the repo ship to players** unless they are in the `ignore` list of `.pkgmeta`. Add anything that isn't part of the addon there. Files starting with a dot are always left out.
+- `UplinkBridge.lua` is in the `ignore` list because the `.toc` doesn't load it. Take it out when it does.
+- Don't also upload the same version by hand: that makes a duplicate file.
+- One-time setup, done by Harm: in the project's Source settings on authors.curseforge.com, choose this Git repository and package tags only. Then add a GitHub webhook with payload URL `https://www.curseforge.com/api/projects/<project ID>/package?token=<API token>` and the other settings left at their defaults. The token is a secret: never put it in the repo. [CurseForge's guide](https://support.curseforge.com/support/solutions/articles/9000197281-automatic-packaging).
